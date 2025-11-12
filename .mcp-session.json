@@ -1,0 +1,10 @@
+{
+  "sessionId": "session_1762942058529_mcp",
+  "targetUrl": "https://www.northshorecare.com/adult-diapers/adult-diapers-with-tabs/northshore-megamax-tab-style-briefs",
+  "outputFiles": {
+    "jsonPath": "selectors\\20251112_170738.json",
+    "typescriptPath": "selectors\\20251112_170738.spec.ts"
+  },
+  "timestamp": "2025-11-12T10:07:38.534Z",
+  "status": "waiting_for_ai"
+}
