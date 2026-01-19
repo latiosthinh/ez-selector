@@ -1,153 +1,100 @@
-# DOM Element Selector - Automated Click Tracker
+# DOM Element Selector - MCP & AI Agent
 
-Capture user clicks and generate reliable CSS selectors for test automation - **fully automated!**
+Capture user clicks and generate reliable CSS selectors for test automation - **optimized for AI Agents!**
 
-## ⚡ Quick Start
+This tool is designed to work seamlessly with **Cursor** (and other AI agents) to automate the creation of robust Playwright tests.
 
-**One command - that's it!**
+## 🚀 Quick Start (AI-First)
+
+The easiest way to get started is to let the tool configure your environment for your AI agent.
+
+### 1. Initialize Project
+Run this command in your project root:
 
 ```bash
-node auto-track.mjs [URL]
+npx ez-locator init
 ```
 
-That's all! The tool will:
-1. ✅ Launch Chrome automatically
-2. ✅ Navigate to the URL
-3. ✅ Track all your clicks in real-time
-4. ✅ Auto-save selectors every 5 seconds
-5. ✅ Stop when you close Chrome
+This will:
+1. Create a `.cursor/commands/dom-selector.md` rule file (teaching your AI agent how to use this tool).
+2. Create a `selectors/` directory for output.
+3. Configure your environment.
 
-## Example
+### 2. Use with Cursor
+Open your **Cursor Command Palette** (Cmd+K or Ctrl+K) or **Chat** and simply ask:
+
+> "Use the dom-selector rule to track clicks on https://example.com"
+
+Your AI agent will then:
+1. Launch the tracking tool automatically.
+2. Wait for you to interact with the website.
+3. Analyze the captured clicks.
+4. Generate high-quality Playwright code for you.
+
+---
+
+## 🛠️ Manual Usage
+
+If you prefer to run the tool manually without an AI agent:
 
 ```bash
 # Track clicks on any website
 node auto-track.mjs https://example.com
-
-# Or use the default demo site
-node auto-track.mjs
 ```
 
-Then just:
-- 👆 Click around the page
-- 💾 Selectors save automatically
-- 🛑 Close Chrome when done
+1. **Launch**: Chrome opens automatically.
+2. **Click**: Interact with the page.
+3. **Save**: Selectors are auto-saved to `./selectors/` every 5 seconds.
+4. **Stop**: Close Chrome or press `Ctrl+C`.
 
-## Output
+---
 
-Two files are generated:
-- `selectors/auto-TIMESTAMP.json` - Complete selector data
-- `selectors/auto-TIMESTAMP.spec.ts` - Ready-to-use Playwright tests
+## 📦 Output
 
-## Example Output
+Two files are generated in the `selectors/` directory:
+- `auto-TIMESTAMP.json`: Raw data containing all potential selectors (Data attributes, ARIA, IDs, etc.).
+- `auto-TIMESTAMP.spec.ts`: A Generated Playwright test skeleton.
 
-```typescript
-test('Element 1: button "Add to Cart"', async ({ page }) => {
-  // Recommended selector (reliability: 95%)
-  const element = page.locator('button[data-value="add-to-cart"]');
-  await element.click();
-});
-```
+**Note on Reliability**: The tool provides a list of candidate selectors. It is recommended to use an AI agent to analyze these candidates and pick the most robust one for your specific testing needs.
 
-## Features
+---
 
-- ✅ **Fully Automated**: One command, zero interaction needed
-- ✅ **Real-time Saving**: Selectors save every 5 seconds
-- ✅ **Smart Selectors**: 95% reliability using stable attributes
-- ✅ **Playwright Ready**: Auto-generates test files
-- ✅ **No Manual Steps**: Everything happens automatically
+## 🔧 MCP Server Integration
 
-## How It Works
+This tool acts as a **Model Context Protocol (MCP)** server, exposing tools to your AI agent:
 
-1. **Launch**: Opens Chrome with debugging enabled
-2. **Inject**: Adds click tracking to the page
-3. **Monitor**: Watches for clicks every 5 seconds
-4. **Save**: Auto-saves JSON + Playwright tests
-5. **Stop**: Finalizes when Chrome closes
+- **`start_auto_tracking`**: Launches the browser and begins recording.
+- **`analyze_selectors`**: Suggests best selectors based on DOM attributes.
 
-## Selector Priority
-
-1. **Data attributes** (95%) - `button[data-value="..."]`
-2. **ARIA labels** (85%) - `button[aria-label="..."]`
-3. **Stable IDs** (90%) - `#user-profile-button`
-4. **Name attributes** (75%) - `input[name="email"]`
-5. **Random IDs** (50%) - `#uuid-123` (flagged as unstable)
-
-## Requirements
-
-- Node.js 18+
-- Chrome browser
-- Windows/Mac/Linux
-
-## Installation
-
+To start the MCP server locally:
 ```bash
-npm install
-npm run build
+npm start
 ```
 
-## Advanced Usage
-
-### Custom URL
-```bash
-node auto-track.mjs https://your-app.com/page
-```
-
-### Stop Early
-Press `Ctrl+C` or close Chrome
-
-### Multiple Sessions
-Each run creates new timestamped files
+---
 
 ## Project Structure
 
 ```
-├── auto-track.mjs          # Main automated script
+├── .cursor/commands/       # AI Agent instructions (created by init)
+├── selectors/              # Output directory for JSON/Spec files
+├── auto-track.mjs          # Core tracking script
 ├── src/
-│   ├── tracking/
-│   │   └── FileWriter.ts   # File I/O
-│   ├── types/              # TypeScript types
-│   └── utils/              # Utilities
-└── selectors/              # Generated files
+│   ├── tools/              # MCP Tools implementation
+│   ├── server/             # MCP Server logic
+│   └── bin/                # CLI entry points
+└── dist/                   # Compiled code
 ```
-
-## Alternative: Manual MCP Mode
-
-For more control, use the MCP-based workflow:
-
-```bash
-node mcp-click-tracker.mjs
-```
-
-Then ask your AI assistant to execute the tracking workflow.
-
-## Documentation
-
-- [Quick Reference](./QUICK_REFERENCE.md) - Common workflows
-- [Project Structure](./PROJECT_STRUCTURE.md) - Code organization
-- [Project Status](./PROJECT_STATUS.md) - Current status
-
-## Tips
-
-- **Click slowly**: Give the tool time to capture each click
-- **Check output**: Files save every 5 seconds
-- **Test selectors**: Verify they work after page updates
-- **Prefer data attributes**: Most reliable for testing
 
 ## Troubleshooting
 
 ### Chrome doesn't open?
-- Check Chrome is installed at the default location
-- Try specifying a custom URL
+- Ensure Chrome is installed.
+- Check the `selectors/auto-track.log` file for error details.
 
 ### No clicks captured?
-- Make sure you're clicking in the Chrome window that opened
-- Wait 5 seconds for auto-save
-- Check the console for errors
-
-### Selectors not working?
-- Check reliability score (aim for 80%+)
-- Try alternative selectors provided
-- Page structure may have changed
+- Ensure you are interacting with the specific Chrome window launched by the tool.
+- The tool uses a real-time push mechanism, so clicks should appear instantly in the log.
 
 ## License
 

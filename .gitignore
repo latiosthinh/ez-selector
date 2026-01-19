@@ -50,3 +50,4 @@ selectors/**
 node_modules
 
 .kiro
+.cursor

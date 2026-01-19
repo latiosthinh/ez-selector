@@ -1,11 +1,12 @@
 {
-  "name": "dom-element-selector-mcp",
+  "name": "ez-locator",
   "version": "1.0.0",
   "description": "MCP server for interactive DOM element selection and CSS selector generation using Chrome DevTools Protocol",
   "main": "dist/index.js",
   "type": "module",
   "bin": {
-    "dom-element-selector-mcp": "dist/index.js"
+    "dom-element-selector-mcp": "dist/index.js",
+    "ez-locator": "dist/bin/init.js"
   },
   "scripts": {
     "build": "tsc",

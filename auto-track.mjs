@@ -27,7 +27,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Configuration
 const TARGET_URL = process.argv[2] || 'https://www.northshorecare.com/adult-diapers/adult-diapers-with-tabs/northshore-megamax-tab-style-briefs';
-const OUTPUT_DIR = './selectors';
+const OUTPUT_DIR = process.env.OUTPUT_DIR || './selectors';
 const CHROME_PORT = 9222;
 const POLL_INTERVAL = 5000; // Check for new clicks every 5 seconds
 const CHROME_USER_DATA = path.join(process.env.TEMP || '/tmp', `chrome-auto-track-${Date.now()}`);
@@ -264,51 +264,55 @@ function generateSelectors(element) {
   const selectors = [];
   const attrs = element.attributes;
 
-  // Data attributes (highest priority)
+  // 1. Data attributes (often most stable for testing)
   Object.keys(attrs).forEach(key => {
     if (key.startsWith('data-')) {
       selectors.push({
         selector: `${element.tagName}[${key}="${attrs[key]}"]`,
         type: 'attribute',
-        reliability: 95,
-        description: `Data attribute selector (${key})`
+        description: `Data attribute: ${key}`
       });
     }
   });
 
-  // ARIA label
+  // 2. ARIA label
   if (attrs['aria-label']) {
     selectors.push({
       selector: `${element.tagName}[aria-label="${attrs['aria-label']}"]`,
       type: 'attribute',
-      reliability: 85,
-      description: 'ARIA label selector'
+      description: 'ARIA label'
     });
   }
 
-  // ID (check if random)
+  // 3. ID
   if (attrs.id) {
-    const isRandom = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(attrs.id);
     selectors.push({
       selector: `#${attrs.id}`,
       type: 'id',
-      reliability: isRandom ? 50 : 90,
-      description: isRandom ? 'Random ID-based selector (may change)' : 'Stable ID selector'
+      description: 'ID attribute'
     });
   }
 
-  // Name attribute
+  // 4. Name attribute
   if (attrs.name) {
     selectors.push({
       selector: `${element.tagName}[name="${attrs.name}"]`,
       type: 'attribute',
-      reliability: 75,
-      description: 'Name attribute selector'
+      description: 'Name attribute'
     });
   }
 
-  // Sort by reliability
-  return selectors.sort((a, b) => b.reliability - a.reliability);
+  // 5. Fallback class
+  if (attrs.class) {
+    selectors.push({
+      selector: `${element.tagName}.${attrs.class.split(' ')[0]}`,
+      type: 'class',
+      description: 'Primary Class'
+    });
+  }
+
+  // No numeric sorting - preserve the priority order defined above
+  return selectors;
 }
 
 // Save clicks to files
@@ -351,19 +355,26 @@ async function saveClicks(clicks) {
   testContent += `test.describe('Auto-tracked Clicks', () => {\n\n`;
 
   selectors.forEach((sel, index) => {
-    const text = sel.element.textContent.substring(0, 50);
+    const text = (sel.element.textContent || '').substring(0, 50).replace(/\n/g, ' ');
     testContent += `  test('Element ${index + 1}: ${sel.element.tagName} "${text}"', async ({ page }) => {\n`;
-    testContent += `    // Recommended selector (reliability: ${sel.generatedSelectors[0]?.reliability || 0}%)\n`;
-    testContent += `    const element = page.locator('${sel.recommendedSelector}');\n`;
 
-    if (sel.generatedSelectors.length > 1) {
-      testContent += `    \n    // Alternative selectors:\n`;
-      sel.generatedSelectors.slice(1, 3).forEach(alt => {
-        testContent += `    // const element = page.locator('${alt.selector}'); // ${alt.type}, reliability: ${alt.reliability}%\n`;
-      });
+    if (sel.generatedSelectors.length > 0) {
+      testContent += `    // Candidate: ${sel.generatedSelectors[0].description}\n`;
+      testContent += `    const element = page.locator('${sel.generatedSelectors[0].selector}');\n`;
+
+      // List alternatives
+      if (sel.generatedSelectors.length > 1) {
+        testContent += `    \n    // Other candidates:\n`;
+        sel.generatedSelectors.slice(1).forEach(alt => {
+          testContent += `    // page.locator('${alt.selector}') // ${alt.description}\n`;
+        });
+      }
+      testContent += `    \n    await element.click();\n`;
+    } else {
+      testContent += `    // NO GOOD SELECTOR FOUND\n`;
+      testContent += `    // await page.locator('???').click();\n`;
     }
 
-    testContent += `    \n    await element.click();\n`;
     testContent += `  });\n\n`;
   });
 
