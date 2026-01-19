@@ -1,0 +1,13 @@
+{
+  "sessionId": "track-1762943322019",
+  "targetUrl": "https://www.northshorecare.com/adult-diapers/adult-diapers-with-tabs/northshore-megamax-tab-style-briefs",
+  "outputPath": "selectors\\track-1762943322019",
+  "instructions": [
+    "Use mcp_chrome_devtools_list_pages",
+    "Use mcp_chrome_devtools_navigate_page to TARGET_URL",
+    "Use mcp_chrome_devtools_evaluate_script to inject tracking",
+    "Wait for user to click elements",
+    "Use mcp_chrome_devtools_evaluate_script to retrieve clicks",
+    "Generate and save selector files"
+  ]
+}
